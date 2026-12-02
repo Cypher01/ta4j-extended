@@ -31,7 +31,7 @@ public class FantailVMAIndicator extends AbstractIndicator<Num> {
         return fantailVMAIndicator.getCountOfUnstableBars();
     }
 
-    private static class VarMAIndicator extends CachedIndicator<Num> {
+    private static class VarMAIndicator extends RecursiveCachedIndicator<Num> {
         private final Indicator<Num> adx;
         private final Indicator<Num> adxLow;
         private final Indicator<Num> diff;
@@ -82,7 +82,7 @@ public class FantailVMAIndicator extends AbstractIndicator<Num> {
         }
     }
 
-    private static class SPDIIndicator extends CachedIndicator<Num> {
+    private static class SPDIIndicator extends RecursiveCachedIndicator<Num> {
         private final Indicator<Num> bulls1;
         private final Indicator<Num> bears1;
         private final Num weighting;
@@ -113,7 +113,7 @@ public class FantailVMAIndicator extends AbstractIndicator<Num> {
         }
     }
 
-    private static class SMDIIndicator extends CachedIndicator<Num> {
+    private static class SMDIIndicator extends RecursiveCachedIndicator<Num> {
         private final Indicator<Num> bulls1;
         private final Indicator<Num> bears1;
         private final Num weighting;
@@ -144,7 +144,7 @@ public class FantailVMAIndicator extends AbstractIndicator<Num> {
         }
     }
 
-    private static class STRIndicator extends CachedIndicator<Num> {
+    private static class STRIndicator extends RecursiveCachedIndicator<Num> {
         private final Num weighting;
 
         protected STRIndicator(BarSeries series, int weighting) {
@@ -174,7 +174,7 @@ public class FantailVMAIndicator extends AbstractIndicator<Num> {
         }
     }
 
-    private static class ADXIndicator extends CachedIndicator<Num> {
+    private static class ADXIndicator extends RecursiveCachedIndicator<Num> {
         private final Indicator<Num> sPDI;
         private final Indicator<Num> sMDI;
         private final Indicator<Num> sTR;

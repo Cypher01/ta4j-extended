@@ -1,123 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <project
-	xmlns="http://maven.apache.org/POM/4.0.0"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
+    xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
 
-	<parent>
-		<groupId>org.ta4j</groupId>
-		<artifactId>ta4j-parent</artifactId>
-		<version>0.22.4</version>
-	</parent>
+  <parent>
+    <groupId>org.ta4j</groupId>
+    <artifactId>ta4j-parent</artifactId>
+    <version>0.30.1</version>
+  </parent>
 
-	<artifactId>ta4j-extended</artifactId>
-	<version>0.22.4-SNAPSHOT</version>
+  <artifactId>ta4j-extended</artifactId>
+  <version>0.30.1</version>
 
-	<url>https://github.com/Cypher01/ta4j-extended</url>
+  <url>https://github.com/Cypher01/ta4j-extended</url>
 
-	<developers>
-		<developer>
-			<name>Cypher01</name>
-		</developer>
-	</developers>
+  <developers>
+    <developer>
+      <name>Cypher01</name>
+    </developer>
+  </developers>
 
-	<licenses>
-		<license>
-			<name>MIT License</name>
-			<comments>All source code is under the MIT license.</comments>
-		</license>
-	</licenses>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <comments>All source code is under the MIT license.</comments>
+    </license>
+  </licenses>
 
-	<properties>
-		<!-- Encoding -->
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+  <dependencies>
+    <dependency>
+      <groupId>org.ta4j</groupId>
+      <artifactId>ta4j-core</artifactId>
+      <version>${project.parent.version}</version>
+    </dependency>
 
-		<!-- Build -->
-		<maven.compiler.release>21</maven.compiler.release>
+    <!-- Test dependencies -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 
-		<!-- Dependencies -->
-		<junit-jupiter.version>6.0.2</junit-jupiter.version>
-	</properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Built-By>Cypher01</Built-By>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
 
-	<dependencies>
-		<dependency>
-			<groupId>org.ta4j</groupId>
-			<artifactId>ta4j-core</artifactId>
-			<version>${project.parent.version}</version>
-		</dependency>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>1.7.3</version>
+        <configuration>
+          <flattenedPomFilename>flattened-pom.xml</flattenedPomFilename>
+          <outputDirectory>${project.build.directory}</outputDirectory>
+          <pomElements>
+            <url>keep</url>
+            <developers>keep</developers>
+          </pomElements>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten.clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
 
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
-			<version>${junit-jupiter.version}</version>
-			<scope>test</scope>
-		</dependency>
+      <!-- Source formatter -->
+      <plugin>
+        <groupId>net.revelc.code.formatter</groupId>
+        <artifactId>formatter-maven-plugin</artifactId>
+        <version>2.29.0</version>
+        <configuration>
+          <configFile>${project.basedir}/code-formatter.xml</configFile>
+        </configuration>
+      </plugin>
 
-		<dependency>
-			<groupId>org.junit.vintage</groupId>
-			<artifactId>junit-vintage-engine</artifactId>
-			<version>${junit-jupiter.version}</version>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
+      <!-- Code coverage
+           The parent POM (ta4j-parent 0.30.1) references @{argLine} in the
+           surefire configuration. That late-binding token is only resolved
+           when jacoco's prepare-agent goal runs and sets the argLine property.
+           Without this plugin declaration @{argLine} stays literal, and the
+           forked test VM fails to start (the JVM interprets the leading '@'
+           as an argument file). -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+      </plugin>
 
-	<build>
-		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.5.0</version>
-				<configuration>
-					<archive>
-						<manifestEntries>
-							<Built-By>Cypher01</Built-By>
-						</manifestEntries>
-					</archive>
-				</configuration>
-			</plugin>
-
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>flatten-maven-plugin</artifactId>
-				<version>1.7.3</version>
-				<configuration>
-					<flattenedPomFilename>flattened-pom.xml</flattenedPomFilename>
-					<outputDirectory>${project.build.directory}</outputDirectory>
-					<pomElements>
-						<url>keep</url>
-						<developers>keep</developers>
-					</pomElements>
-				</configuration>
-				<executions>
-					<execution>
-						<id>flatten</id>
-						<phase>process-resources</phase>
-						<goals>
-							<goal>flatten</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>flatten.clean</id>
-						<phase>clean</phase>
-						<goals>
-							<goal>clean</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-
-			<!-- Source formatter -->
-			<plugin>
-				<groupId>net.revelc.code.formatter</groupId>
-				<artifactId>formatter-maven-plugin</artifactId>
-				<version>2.29.0</version>
-				<configuration>
-					<configFile>${project.basedir}/code-formatter.xml</configFile>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
+    </plugins>
+  </build>
 </project>

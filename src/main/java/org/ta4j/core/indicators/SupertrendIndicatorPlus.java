@@ -12,7 +12,7 @@ import org.ta4j.core.num.Num;
  * Supertrend indicator with more flexible configuration, based on PineScript v5 Reference Manual.
  * <a href="https://www.tradingview.com/pine-script-reference/v5/#fun_ta.supertrend">TradingView</a>
  */
-public class SupertrendIndicatorPlus extends CachedIndicator<Num> {
+public class SupertrendIndicatorPlus extends RecursiveCachedIndicator<Num> {
     private final Indicator<Num> closePriceIndicator;
     private final Indicator<Num> upperAtrBandIndicator;
     private final Indicator<Num> lowerAtrBandIndicator;
@@ -55,6 +55,11 @@ public class SupertrendIndicatorPlus extends CachedIndicator<Num> {
         }
 
         Num prevValue = getValue(index - 1);
+        if (prevValue.isNaN()) {
+            // the ATR is still warming up (MMA/EMA return NaN for their unstable bars): seed like at index 0
+            return lowerAtrBandIndicator.getValue(index);
+        }
+
         Num prevClosePrice = closePriceIndicator.getValue(index - 1);
         Num closePrice = closePriceIndicator.getValue(index);
         Num upperAtrBandValue = upperAtrBandIndicator.getValue(index);
@@ -63,11 +68,11 @@ public class SupertrendIndicatorPlus extends CachedIndicator<Num> {
         if (prevValue.isLessThan(prevClosePrice)) { // green, band below price
             Num value = prevValue.max(lowerAtrBandValue);
             return value.isLessThan(closePrice) ? value : upperAtrBandValue;
-        } else if (prevValue.isGreaterThan(prevClosePrice)) { // red, band above price
+        } else {
+            // red, band above price; also taken when the band touched the close (ATR 0 on flat bars, both bands equal
+            // the close) or the previous close is NaN
             Num value = prevValue.min(upperAtrBandValue);
             return value.isGreaterThan(closePrice) ? value : lowerAtrBandValue;
-        } else {
-            throw new IllegalArgumentException("Previous value equals previous close price, this shouldn't happen");
         }
     }
 
